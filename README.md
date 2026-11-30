@@ -6,13 +6,13 @@
 
 **Professora:** Polyana Santos Fonseca Nascimento.
 
-**Estado:** experimento executado; revisão final e slides pendentes.
+**Estado:** experimento, avaliação final e testes externos concluídos. Faltam os slides.
 
-Projeto acadêmico com oito classes do PBC. Compara base congelada e duas estratégias de fine-tuning, com explicabilidade Grad-CAM. A base congelada concluiu 15 épocas; A e B foram avaliadas com 12 épocas completas. Comparação, Grad-CAM, recomendação anterior ao teste e avaliação final foram realizados. A discussão está no notebook e em docs/discussao_final.md. Ainda faltam a demonstração com imagem externa, os slides e a revisão final da entrega.
+Projeto acadêmico que classifica as oito classes de células do dataset PBC. Compara a base congelada com duas estratégias de fine-tuning (A e B) e usa Grad-CAM para explicar as previsões. A recomendação (fine-tuning B) foi registrada antes do teste. O modelo escolhido foi salvo, recarregado e aplicado a uma imagem externa. Também foi avaliado em duas bases de outros laboratórios. A discussão completa está no notebook e em `docs/discussao_final.md`.
 
 ## Preparar no Windows
 
-Abra um terminal nesta pasta. Recomenda-se Python 3.12 e espaço livre para o dataset, ambiente e checkpoints.
+Abra um terminal nesta pasta. Recomenda-se Python 3.12 e espaço livre para o dataset, o ambiente e os checkpoints.
 
 ```powershell
 python -m venv .venv
@@ -22,40 +22,68 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m jupyterlab
 ```
 
-Abra `CNN.ipynb` e selecione o kernel Python (CNN PBC). O código utiliza CUDA quando disponível. Para instalar uma edição do PyTorch compatível com sua GPU/driver, consulte o seletor oficial: https://pytorch.org/get-started/locally/ . A instalação genérica pode usar apenas CPU, dependendo da plataforma e dos pacotes disponíveis. Não altere configurações entre os três experimentos sem registrar a mudança.
+No Linux ou no macOS, os comandos são os mesmos, usando `.venv/bin/python`. Abra `CNN.ipynb` e selecione o kernel Python (CNN PBC). O código usa CUDA quando disponível. Para instalar uma edição do PyTorch compatível com sua GPU ou driver, consulte o seletor oficial: https://pytorch.org/get-started/locally/ . A instalação genérica pode usar apenas a CPU, conforme a plataforma.
 
 ## Dataset
 
 1. Acesse https://data.mendeley.com/datasets/snkd93bnjr/1 e baixe os arquivos pela opção Download All.
-2. Extraia em `data/raw`. É permitido haver uma pasta intermediária como `PBC_dataset_normal_DIB`.
-3. As imagens devem permanecer dentro das pastas `basophil`, `eosinophil`, `erythroblast`, `ig`, `lymphocyte`, `monocyte`, `neutrophil` e `platelet`.
-4. Execute o notebook na ordem. O inventário registra arquivos inválidos, canais e dimensões; cópias de pixels idênticos são removidas antes da divisão. A distribuição é conferida a partir dos arquivos reais.
+2. Extraia em `data/raw`. Pode haver uma pasta intermediária como `PBC_dataset_normal_DIB`.
+3. As imagens devem ficar dentro das pastas `basophil`, `eosinophil`, `erythroblast`, `ig`, `lymphocyte`, `monocyte`, `neutrophil` e `platelet`.
+4. Execute o notebook na ordem. O inventário registra arquivos inválidos, canais e dimensões, e as cópias com pixels idênticos são removidas antes da divisão. Os manifestos em `data/splits` garantem a mesma divisão em qualquer máquina.
 
-O download e a extração são manuais para evitar dependência de endpoints internos do repositório. Não coloque o dataset no GitHub. Cite Acevedo et al. e preserve a atribuição CC BY 4.0.
+Não coloque o dataset no GitHub. Cite Acevedo et al. e preserve a atribuição CC BY 4.0. Os pesos ImageNet (cerca de 20 MB) são baixados pelo Torchvision na primeira execução e ficam em `models/pretrained`.
 
-O dataset extraído nesta sessão foi movido para `data/raw/PBC_dataset_normal_DIB`. Arquivos de metadados do macOS são ignorados. Os pesos ImageNet (cerca de 20 MB) são baixados pelo Torchvision na primeira execução e ficam em `models/pretrained`; não substitua transfer learning por pesos aleatórios quando faltar acesso à internet.
+### Fontes externas (seção 13)
+
+Ficam fora do Git, em `data/external/`:
+
+1. **BCCD:** `git clone --depth 1 https://github.com/Shenggan/BCCD_Dataset.git data/external/bccd`
+2. **Raabin-WBC:** baixe `TestA.rar` em https://dl.raabindata.com/Index%20of%20WBC%20Data/Index%20of%20WBC%20Cropped_double_labeled/ e extraia em `data/external/raabin/`, de modo a obter `data/external/raabin/TestA/<Classe>/*.jpg`. O arquivo está no formato RAR5. No Windows, o 7-Zip abre o arquivo. No Linux, use o `unrar` ou a libarchive, porque o `p7zip` das distribuições não abre RAR5.
 
 ## Execução
 
-`CNN.ipynb` é o único arquivo de código: contém, em ordem, as definições, o treinamento, a análise, a recomendação, o teste e a inferência com imagem externa (seção 12). Cada função é definida na célula imediatamente anterior ao seu uso. Mantenha a estrutura de pastas. A célula de recomendação pede uma justificativa real antes de liberar o teste. Essa pausa é intencional: o teste só pode ser consultado depois da escolha pela validação.
+`CNN.ipynb` é o único arquivo de código. Em ordem, ele contém as definições, o treinamento, a análise, a recomendação, o teste, a inferência com imagem externa (seção 12) e o teste em fontes externas (seção 13). Cada função é definida na célula imediatamente anterior ao seu uso. Mantenha a estrutura de pastas.
 
-Condições já treinadas são reaproveitadas a partir de `models/` e `results/metrics/`, sem novo treinamento. Para apenas reutilizar o modelo, execute a configuração inicial, as células de definição e a seção 12; não é preciso baixar o dataset.
+As condições já treinadas são reaproveitadas a partir de `models/` e `results/metrics/`, sem novo treinamento. A execução completa leva cerca de 45 minutos na CPU. A recomendação já registrada é mantida.
 
-No Colab, envie o projeto completo ou clone seu futuro repositório, instale `requirements.txt`, selecione GPU e ajuste `ROOT` na primeira célula. Mantenha dados e resultados em armazenamento persistente antes de encerrar a sessão. O notebook não monta contas automaticamente.
+No Colab, clone o repositório, instale o `requirements.txt` e selecione uma GPU. A célula de configuração encontra a raiz do projeto a partir da pasta atual. Salve dados e resultados em armazenamento persistente antes de encerrar a sessão.
+
+## Usar o modelo salvo
+
+`models/selected.pt` é o modelo recomendado (fine-tuning B). O arquivo contém o `state_dict`, a arquitetura, as classes, o tamanho de entrada e a normalização. Para usar o modelo sem treinar e sem o dataset, siga estes passos:
+
+1. instale o `requirements.txt`;
+2. em `CNN.ipynb`, execute a configuração inicial e as células de definição;
+3. execute a seção 12, trocando `IMAGE_PATH` e `EXPECTED_CLASS` pela imagem desejada.
+
+A função `predict` devolve as probabilidades das oito classes e mostra o Grad-CAM da classe prevista. O pré-processamento é o mesmo do treino: RGB, resize 224×224 bicúbico e normalização ImageNet. O modelo só é confiável para imagens no padrão do PBC; a seção 13 detalha as condições.
 
 ## Protocolo
 
-| Condição | Base ajustada | Learning rate | Máximo de épocas |
+| Condição | Base ajustada | Learning rate | Épocas |
 |---|---|---:|---:|
-| `frozen` | Nenhuma; somente classificador | 0,001 | 15 |
-| `ft_a` | `features[6:]` e classificador | 0,0001 | 12 completas preservadas |
-| `ft_b` | `features[4:]` e classificador | 0,00001 | 12 completas |
+| `frozen` | Nenhuma; somente o classificador | 0,001 | 15 |
+| `ft_a` | `features[6:]` e classificador | 0,0001 | 12 |
+| `ft_b` | `features[4:]` e classificador | 0,00001 | 12 |
 
-AdamW, batch 32, weight decay 0,0001, paciência 4; checkpoint por macro F1 de validação. A e B recarregam separadamente o mesmo checkpoint congelado. As estatísticas BatchNorm ficam fixas nas três condições; parâmetros afins só são treináveis nos blocos descongelados. Cada condição usa otimizador novo. O seed é reiniciado para controlar o embaralhamento e as transformações.
+AdamW, batch 32, weight decay 0,0001 e paciência 4, com checkpoint pelo macro F1 de validação. A e B recarregam, cada uma, o mesmo checkpoint congelado e usam um otimizador novo. As estatísticas do BatchNorm ficam fixas nas três condições. O seed é reiniciado em cada condição para controlar o embaralhamento e as transformações.
 
-Holdout estratificado 70/15/15 com semente 42. RGB, resize 224×224 bicúbico, escala [0,1] e normalização ImageNet. Resize direto preserva toda a célula; difere do resize+crop padrão do preset oficial e é uma escolha explícita. Flip e rotação de até 20° somente no treino. Sem pesos de classe na configuração inicial; macro F1 e balanced accuracy acompanham o desbalanceamento.
+Holdout estratificado 70/15/15 com semente 42. RGB, resize 224×224 bicúbico, escala [0,1] e normalização ImageNet. O resize direto preserva a célula inteira; é uma escolha explícita, diferente do resize com recorte central do preset oficial. Flip e rotação de até 20° são aplicados somente no treino.
 
-Seleção: maior macro F1 na validação; empate exato resolvido por menor tempo, depois menos parâmetros. A equipe deve discutir se diferenças pequenas justificam o custo. São medições em uma única divisão e uma semente; não demonstram significância estatística. A análise final de teste não altera a decisão.
+Seleção: maior macro F1 na validação. Em caso de empate exato, vence o menor tempo e, depois, o menor número de parâmetros. São medições em uma única divisão e uma única semente, sem teste de significância estatística.
+
+## Resultados
+
+| Condição | Macro F1 na validação | Macro F1 no teste | Macro F1 externo |
+|---|---:|---:|---:|
+| Base congelada | 89,31% | 89,69% | 10,92% |
+| Fine-tuning A | 97,38% | 98,01% | 48,51% |
+| Fine-tuning B (recomendado) | 98,19% | 98,25% | 23,44% |
+
+Validação: 2.561 imagens; teste: 2.562 imagens do PBC. O tempo da A (cerca de 89 min) é uma estimativa, e a tabela do notebook identifica isso.
+
+- **Imagem externa (seção 12):** neutrófilo do Wikimedia Commons, previsto como plaqueta com score de 86,45%. O erro foi mantido e discutido, sem alterar o modelo; os detalhes estão em `docs/demonstracao_externa.md`.
+- **Fontes externas (seção 13):** 4.409 imagens do Raabin-WBC e do BCCD. Não há sinal de overfitting às imagens de treino, mas o modelo é fortemente especializado no estilo de imagem do PBC (coloração, nitidez, equipamento).
 
 ## Organização e entrega
 
@@ -63,16 +91,20 @@ Seleção: maior macro F1 na validação; empate exato resolvido por menor tempo
 |---|---|
 | `CNN.ipynb` | Único arquivo de código: explicações, etapas executáveis e inferência |
 | `data/splits` | Manifestos de treino, validação e teste |
-| `models` | Checkpoints e `selected.pt` após recomendação |
-| `results` | Curvas, tabelas, previsões, configurações e mapas |
-| `slides/roteiro.md` | Roteiro de apresentação de até 12 minutos |
-| `docs/defesa.md` | Perguntas e explicações para preparação oral |
+| `models` | `frozen.pt`, `ft_a.pt`, `ft_b.pt` e `selected.pt` (versionados no Git, sem LFS) |
+| `results` | Curvas, tabelas, previsões, configurações, mapas e `environment.json` com as versões usadas |
+| `docs` | Auditoria do dataset, discussão final, demonstração externa e preparação para a defesa |
+| `slides/roteiro.md` | Roteiro da apresentação de até 12 minutos |
 
-Antes da entrega: executar tudo, completar análises, registrar a contribuição real da IA, preencher fonte e classe da imagem externa, exportar os slides e anexar o modelo. Os slides finais precisam incorporar os resultados reais. O Git inclui os checkpoints frozen.pt, ft_a.pt, ft_b.pt e selected.pt em models/, além da fotografia externa; dataset bruto, ambiente e cache de pesos ImageNet são ignorados. O checkpoint recomendado está em `models/selected.pt`.
+O Git inclui os checkpoints e a fotografia externa. O dataset bruto, as fontes externas, o ambiente e o cache dos pesos ImageNet ficam fora dele.
 
 ## Limitações
 
-Não há separação por paciente implementada, pois o projeto não assume identificadores de pacientes disponíveis. A equipe deve verificar a documentação original: imagens do mesmo paciente em divisões distintas podem inflar o desempenho. Deduplicação exata não remove imagens semelhantes. Dados de um único contexto de aquisição não garantem generalização. Score softmax não é probabilidade clínica calibrada. O projeto classifica tipos celulares e não diagnostica doenças. Grad-CAM fornece localização aproximada e hipóteses, não prova causalidade.
+- Não há separação por paciente, porque o dataset não traz identificadores de pacientes. Imagens do mesmo paciente em divisões distintas podem inflar o desempenho.
+- A deduplicação exata não remove imagens apenas semelhantes.
+- Os dados vêm de um único contexto de aquisição. A seção 13 mostra a queda de desempenho em outros laboratórios.
+- O score softmax não é uma probabilidade clínica calibrada. Fora do PBC, 34% dos erros têm score acima de 0,90.
+- O projeto classifica tipos celulares e não diagnostica doenças. O Grad-CAM dá uma localização aproximada e sugere hipóteses, mas não prova causalidade.
 
 ## Referências
 
@@ -81,30 +113,5 @@ Não há separação por paciente implementada, pois o projeto não assume ident
 - Tan, M.; Le, Q. V. EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks. ICML, 2019. https://arxiv.org/abs/1905.11946
 - Torchvision EfficientNetB0: https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.efficientnet_b0.html
 - Selvaraju et al. Grad-CAM. ICCV, 2017. https://arxiv.org/abs/1610.02391
-
-## Estado consolidado
-
-A conserva 12 épocas completas e o checkpoint salvo. Seu tempo de 5.365 s é uma estimativa baseada no primeiro lote da época 13; a tabela identifica essa limitação. A execução original foi preservada. A B concluiu as 12 épocas e seus resultados estão registrados. O histórico das etapas está preservado nos resultados.
-
-## Continuar pela B após reiniciar o PC
-
-Abra CNN.ipynb, selecione o kernel .venv, execute as células de definição (as que só contêm `def`/`class`, além da configuração inicial) e depois a célula da B, na seção 6. Ela restaura os conjuntos salvos, preserva a base congelada e A e inicia B com máximo de 12 épocas. Não é necessário executar as células de treinamento anteriores. O treinamento deve permanecer no VS Code ou no terminal aberto pelo usuário, pois a sessão de comandos do assistente não permaneceu ativa entre turnos.
-
-## Resultados finais já avaliados
-
-A recomendação anterior ao teste foi mantida: fine-tuning B. Macro F1 no teste: base 89,69%, A 98,01%, B 98,25%, em 2.562 imagens. Consulte a discussão final para os custos, erros por classe e limitações. Não use o teste para novos ajustes. As instruções de fases anteriores são histórico de execução; os três checkpoints já existem, portanto não é necessário repetir os treinos.
-
-## Demonstração externa concluída
-
-A seção 12 de CNN.ipynb foi executada e contém as saídas salvas. O arquivo real é data/external/fotografia-original.jpg. Classe esperada pela fonte: neutrophil; previsão: platelet; score: 86,45%. O erro foi preservado e discutido, sem alterar o modelo. Fonte e atribuição estão no notebook e em docs/demonstracao_externa.md. Restam os slides e a revisão final da entrega.
-
-## Checkpoints disponíveis no GitHub
-
-Os quatro checkpoints finais estão na pasta models/ e são obtidos ao clonar o repositório, sem Git LFS:
-
-- frozen.pt: base com extrator congelado; ponto de partida comum dos fine-tunings.
-- ft_a.pt: melhor checkpoint do fine-tuning A.
-- ft_b.pt: melhor checkpoint do fine-tuning B.
-- selected.pt: modelo recomendado para inferência.
-
-Para usar o modelo final sem treinar, instale requirements.txt e execute as células de definição e a seção 12 de CNN.ipynb. Para reproduzir a avaliação comparativa em CNN.ipynb, prepare o dataset indicado acima, preserve os manifestos de data/splits e use os checkpoints existentes com load_checkpoint(ROOT, nome, DEVICE), onde nome é frozen, ft_a ou ft_b. Evite executar as células de treinamento se o objetivo for apenas avaliar os modelos já treinados.
+- Kouzehkanan et al. Raabin-WBC. Scientific Reports, 2022. https://doi.org/10.1038/s41598-021-04426-x
+- BCCD Dataset (licença MIT). https://github.com/Shenggan/BCCD_Dataset
