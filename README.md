@@ -94,7 +94,6 @@ Validação: 2.561 imagens; teste: 2.562 imagens do PBC. O tempo da A (cerca de 
 | `models` | `frozen.pt`, `ft_a.pt`, `ft_b.pt` e `selected.pt` (versionados no Git, sem LFS) |
 | `results` | Curvas, tabelas, previsões, configurações, mapas e `environment.json` com as versões usadas |
 | `docs` | Auditoria do dataset, discussão final, demonstração externa e preparação para a defesa |
-| `slides/roteiro.md` | Roteiro da apresentação de até 12 minutos |
 
 O Git inclui os checkpoints e a fotografia externa. O dataset bruto, as fontes externas, o ambiente e o cache dos pesos ImageNet ficam fora dele.
 
